@@ -1,0 +1,510 @@
+FILE: setting.dart
+002: import 'package:provider/provider.dart';
+003: import '../providers/provider.dart';
+004: import '../models/category.dart';
+005: import '../models/budget.dart';
+006: import 'notes.dart';
+007: import 'liabilities.dart';
+008: import 'assets.dart';
+009: 
+010: class SettingsScreen extends StatelessWidget {
+011:   const SettingsScreen({super.key});
+012: 
+013:   @override
+014:   Widget build(BuildContext context) {
+015:     final provider = Provider.of<FinanceProvider>(context);
+016: 
+017:     return Scaffold(
+018:       appBar: AppBar(title: const Text('Settings')),
+019:       body: ListView(
+020:         children: [
+021:           // Database settings
+022:           ListTile(
+023:             title: const Text('Database Aktif'),
+024:             subtitle: Text('Database: ${provider.dbName}'),
+025:             trailing: const Icon(Icons.arrow_forward_ios),
+026:             onTap: () {
+027:               _showDatabaseSwitchDialog(context, provider);
+028:             },
+029:           ),
+030: 
+031:           // Notes
+032:           ListTile(
+033:             title: const Text('Notes'),
+034:             subtitle: const Text('Catatan dan memo'),
+035:             trailing: const Icon(Icons.arrow_forward_ios),
+036:             onTap: () {
+037:               Navigator.push(
+038:                 context,
+039:                 MaterialPageRoute(builder: (context) => const NotesScreen()),
+040:               );
+041:             },
+042:           ),
+043: 
+044:           // Tutorial
+045:           ListTile(
+046:             title: const Text('Bantuan'),
+047:             subtitle: const Text('Ulang panduan aplikasi'),
+048:             trailing: const Icon(Icons.arrow_forward_ios),
+049:             onTap: () {
+050:               _showTutorial(context);
+051:             },
+052:           ),
+053: 
+054:           const Divider(),
+055: 
+056:           // Category management
+057:           ListTile(
+058:             title: const Text('Category'),
+059:             subtitle: const Text('Atur main category dan sub category'),
+060:             trailing: const Icon(Icons.arrow_forward_ios),
+061:             onTap: () {
+062:               Navigator.push(
+063:                 context,
+064:                 MaterialPageRoute(
+065:                   builder: (context) => const CategoryManagementScreen(),
+066:                 ),
+067:               );
+068:             },
+069:           ),
+070: 
+071:           // Budget management
+072:           ListTile(
+073:             title: const Text('Budget'),
+074:             subtitle: const Text('Tentukan batas pengeluaran per kategori'),
+075:             trailing: const Icon(Icons.arrow_forward_ios),
+076:             onTap: () {
+077:               Navigator.push(
+078:                 context,
+079:                 MaterialPageRoute(
+080:                   builder: (context) => const BudgetManagementScreen(),
+081:                 ),
+082:               );
+083:             },
+084:           ),
+085: 
+086:           // Liabilities
+087:           ListTile(
+088:             title: const Text('Liabilities'),
+089:             subtitle: const Text('Catat cicilan dan subscription'),
+090:             trailing: const Icon(Icons.arrow_forward_ios),
+091:             onTap: () {
+092:               Navigator.push(
+093:                 context,
+094:                 MaterialPageRoute(
+095:                   builder: (context) => const LiabilitiesScreen(),
+096:                 ),
+097:               );
+098:             },
+099:           ),
+100: 
+101:           // Assets
+102:           ListTile(
+103:             title: const Text('Assets'),
+104:             subtitle: const Text('Simpan asset digital dan physical'),
+105:             trailing: const Icon(Icons.arrow_forward_ios),
+106:             onTap: () {
+107:               Navigator.push(
+108:                 context,
+109:                 MaterialPageRoute(builder: (context) => const AssetsScreen()),
+110:               );
+111:             },
+112:           ),
+113:         ],
+114:       ),
+115:     );
+116:   }
+117: }
+118: 
+119: void _showDatabaseSwitchDialog(BuildContext context, FinanceProvider provider) {
+120:   final TextEditingController controller = TextEditingController(
+121:     text: provider.dbName,
+122:   );
+123: 
+124:   showDialog(
+125:     context: context,
+126:     builder: (BuildContext context) {
+127:       return AlertDialog(
+128:         title: const Text('Switch Database'),
+129:         content: TextField(
+130:           controller: controller,
+131:           decoration: const InputDecoration(
+132:             labelText: 'Database Name',
+133:             hintText: 'e.g., finance.db',
+134:           ),
+135:         ),
+136:         actions: [
+137:           TextButton(
+138:             onPressed: () => Navigator.of(context).pop(),
+139:             child: const Text('Cancel'),
+140:           ),
+141:           TextButton(
+142:             onPressed: () async {
+143:               final newName = controller.text.trim();
+144:               if (newName.isNotEmpty) {
+145:                 await provider.switchDatabase(newName);
+146:                 if (context.mounted) {
+147:                   Navigator.of(context).pop();
+148:                   ScaffoldMessenger.of(context).showSnackBar(
+149:                     SnackBar(content: Text('Switched to database: $newName')),
+150:                   );
+151:                 }
+152:               }
+153:             },
+154:             child: const Text('Switch'),
+155:           ),
+156:         ],
+157:       );
+158:     },
+159:   );
+160: }
+161: 
+162: void _showTutorial(BuildContext context) {
+163:   showDialog(
+164:     context: context,
+165:     builder: (BuildContext context) {
+166:       return AlertDialog(
+167:         title: const Text('Panduan Aplikasi'),
+168:         content: const SingleChildScrollView(
+169:           child: Text(
+170:             '1. Dashboard: Lihat ringkasan keuangan hari ini.\n'
+171:             '2. Transactions: Kelola transaksi bulanan.\n'
+172:             '3. Summary: Lihat tren keuangan.\n'
+173:             '4. Settings: Kelola database, notes, kategori, budget.\n'
+174:             '5. Tambah transaksi dengan tombol +.\n'
+175:             '6. Gunakan filter untuk melihat data spesifik.',
+176:           ),
+177:         ),
+178:         actions: [
+179:           TextButton(
+180:             onPressed: () => Navigator.of(context).pop(),
+181:             child: const Text('Tutup'),
+182:           ),
+183:         ],
+184:       );
+185:     },
+186:   );
+187: }
+188: 
+189: class CategoryManagementScreen extends StatefulWidget {
+190:   const CategoryManagementScreen({super.key});
+191: 
+192:   @override
+193:   State<CategoryManagementScreen> createState() =>
+194:       _CategoryManagementScreenState();
+195: }
+196: 
+197: class _CategoryManagementScreenState extends State<CategoryManagementScreen> {
+198:   final _formKey = GlobalKey<FormState>();
+199:   String _name = '';
+200:   final _icon = 'category';
+201:   final _color = 'blue';
+202: 
+203:   @override
+204:   Widget build(BuildContext context) {
+205:     final provider = Provider.of<FinanceProvider>(context);
+206: 
+207:     return Scaffold(
+208:       appBar: AppBar(title: const Text('Manage Categories')),
+209:       body: Column(
+210:         children: [
+211:           Padding(
+212:             padding: const EdgeInsets.all(16.0),
+213:             child: Form(
+214:               key: _formKey,
+215:               child: Column(
+216:                 children: [
+217:                   TextFormField(
+218:                     decoration: const InputDecoration(
+219:                       labelText: 'Category Name',
+220:                     ),
+221:                     validator: (value) =>
+222:                         value!.isEmpty ? 'Enter category name' : null,
+223:                     onSaved: (value) => _name = value!,
+224:                   ),
+225:                   const SizedBox(height: 16),
+226:                   ElevatedButton(
+227:                     onPressed: () async {
+228:                       if (_formKey.currentState!.validate()) {
+229:                         _formKey.currentState!.save();
+230:                         final category = Category(
+231:                           id: DateTime.now().toString(),
+232:                           name: _name,
+233:                           icon: _icon,
+234:                           color: _color,
+235:                         );
+236:                         await provider.addCategory(category);
+237:                         _formKey.currentState!.reset();
+238:                       }
+239:                     },
+240:                     child: const Text('Add Category'),
+241:                   ),
+242:                 ],
+243:               ),
+244:             ),
+245:           ),
+246:           Expanded(
+247:             child: ListView.builder(
+248:               itemCount: provider.categories.length,
+249:               itemBuilder: (context, index) {
+250:                 final category = provider.categories[index];
+251:                 return ListTile(
+252:                   title: Text(category.name),
+253:                   trailing: IconButton(
+254:                     icon: const Icon(Icons.delete),
+255:                     onPressed: () {
+256:                       _deleteCategory(context, provider, category.id);
+257:                     },
+258:                   ),
+259:                 );
+260:               },
+261:             ),
+262:           ),
+263:         ],
+264:       ),
+265:     );
+266:   }
+267: 
+268:   void _deleteCategory(
+269:     BuildContext context,
+270:     FinanceProvider provider,
+271:     String id,
+272:   ) {
+273:     showDialog(
+274:       context: context,
+275:       builder: (BuildContext context) {
+276:         return AlertDialog(
+277:           title: const Text('Delete Category'),
+278:           content: const Text('Are you sure you want to delete this category?'),
+279:           actions: [
+280:             TextButton(
+281:               onPressed: () => Navigator.of(context).pop(),
+282:               child: const Text('Cancel'),
+283:             ),
+284:             TextButton(
+285:               onPressed: () async {
+286:                 await provider.deleteCategory(id);
+287:                 if (context.mounted) {
+288:                   Navigator.of(context).pop();
+289:                 }
+290:               },
+291:               child: const Text('Delete'),
+292:             ),
+293:           ],
+294:         );
+295:       },
+296:     );
+297:   }
+298: }
+299: 
+300: class BudgetManagementScreen extends StatefulWidget {
+301:   const BudgetManagementScreen({super.key});
+302: 
+303:   @override
+304:   State<BudgetManagementScreen> createState() => _BudgetManagementScreenState();
+305: }
+306: 
+307: class _BudgetManagementScreenState extends State<BudgetManagementScreen> {
+308:   final _formKey = GlobalKey<FormState>();
+309:   String _categoryId = '';
+310:   double _amount = 0;
+311:   final DateTime _startDate = DateTime.now();
+312:   final DateTime _endDate = DateTime.now().add(const Duration(days: 30));
+313: 
+314:   @override
+315:   Widget build(BuildContext context) {
+316:     final provider = Provider.of<FinanceProvider>(context);
+317: 
+318:     return Scaffold(
+319:       appBar: AppBar(title: const Text('Manage Budgets')),
+320:       body: Column(
+321:         children: [
+322:           Padding(
+323:             padding: const EdgeInsets.all(16.0),
+324:             child: Form(
+325:               key: _formKey,
+326:               child: Column(
+327:                 children: [
+328:                   DropdownButtonFormField<String>(
+329:                     decoration: const InputDecoration(labelText: 'Category'),
+330:                     items: provider.categories.map((category) {
+331:                       return DropdownMenuItem(
+332:                         value: category.id,
+333:                         child: Text(category.name),
+334:                       );
+335:                     }).toList(),
+336:                     onChanged: (value) => _categoryId = value!,
+337:                     validator: (value) =>
+338:                         value == null ? 'Select category' : null,
+339:                   ),
+340:                   TextFormField(
+341:                     decoration: const InputDecoration(
+342:                       labelText: 'Budget Amount',
+343:                     ),
+344:                     keyboardType: TextInputType.number,
+345:                     validator: (value) =>
+346:                         value!.isEmpty ? 'Enter amount' : null,
+347:                     onSaved: (value) => _amount = double.parse(value!),
+348:                   ),
+349:                   const SizedBox(height: 16),
+350:                   ElevatedButton(
+351:                     onPressed: () async {
+352:                       if (_formKey.currentState!.validate()) {
+353:                         _formKey.currentState!.save();
+354:                         final budget = Budget(
+355:                           id: DateTime.now().toString(),
+356:                           categoryId: _categoryId,
+357:                           amount: _amount,
+358:                           startDate: _startDate,
+359:                           endDate: _endDate,
+360:                         );
+361:                         await provider.addBudget(budget);
+362:                         _formKey.currentState!.reset();
+363:                       }
+364:                     },
+365:                     child: const Text('Add Budget'),
+366:                   ),
+367:                 ],
+368:               ),
+369:             ),
+370:           ),
+371:           Expanded(
+372:             child: ListView.builder(
+373:               itemCount: provider.budgets.length,
+374:               itemBuilder: (context, index) {
+375:                 final budget = provider.budgets[index];
+376:                 final category = provider.categories.firstWhere(
+377:                   (c) => c.id == budget.categoryId,
+378:                 );
+379:                 return ListTile(
+380:                   title: Text(category.name),
+381:                   subtitle: Text(
+382:                     'Budget: \$${budget.amount.toStringAsFixed(2)}',
+383:                   ),
+384:                   trailing: IconButton(
+385:                     icon: const Icon(Icons.delete),
+386:                     onPressed: () {
+387:                       _deleteBudget(context, provider, budget.id);
+388:                     },
+389:                   ),
+390:                 );
+391:               },
+392:             ),
+393:           ),
+394:         ],
+395:       ),
+396:     );
+397:   }
+398: 
+399:   void _deleteBudget(
+400:     BuildContext context,
+401:     FinanceProvider provider,
+402:     String id,
+403:   ) {
+404:     showDialog(
+405:       context: context,
+406:       builder: (BuildContext context) {
+407:         return AlertDialog(
+408:           title: const Text('Delete Budget'),
+409:           content: const Text('Are you sure you want to delete this budget?'),
+410:           actions: [
+411:             TextButton(
+412:               onPressed: () => Navigator.of(context).pop(),
+413:               child: const Text('Cancel'),
+414:             ),
+415:             TextButton(
+416:               onPressed: () async {
+417:                 await provider.deleteBudget(id);
+418:                 if (context.mounted) {
+419:                   Navigator.of(context).pop();
+420:                 }
+421:               },
+422:               child: const Text('Delete'),
+423:             ),
+424:           ],
+425:         );
+426:       },
+427:     );
+428:   }
+429: }
+121:                                 getTitlesWidget: (value, meta) {
+122:                                   final index = value.toInt();
+123:                                   if (index >= 0 &&
+124:                                       index < monthlyData.keys.length) {
+125:                                     return Text(
+126:                                       monthlyData.keys
+127:                                           .elementAt(index)
+128:                                           .split('-')[1],
+129:                                     );
+130:                                   }
+131:                                   return const Text('');
+132:                                 },
+133:                               ),
+134:                             ),
+135:                           ),
+136:                         ),
+137:                       ),
+138:                     ),
+139:                   ],
+140:                 ),
+141:               ),
+142:             ),
+143:             const SizedBox(height: 20),
+144: 
+145:             // Net Worth
+146:             Card(
+147:               child: Padding(
+148:                 padding: const EdgeInsets.all(16.0),
+149:                 child: Column(
+150:                   children: [
+151:                     const Text(
+152:                       'Net Worth',
+153:                       style: TextStyle(
+154:                         fontSize: 18,
+155:                         fontWeight: FontWeight.bold,
+156:                       ),
+157:                     ),
+158:                     const SizedBox(height: 16),
+159:                     Text(
+160:                       '\$${provider.netWorth.toStringAsFixed(2)}',
+161:                       style: const TextStyle(
+162:                         fontSize: 24,
+163:                         fontWeight: FontWeight.bold,
+164:                       ),
+165:                     ),
+166:                   ],
+167:                 ),
+168:               ),
+169:             ),
+170: 
+171:             // Expense by Category
+172:             Card(
+173:               child: Padding(
+174:                 padding: const EdgeInsets.all(16.0),
+175:                 child: Column(
+176:                   crossAxisAlignment: CrossAxisAlignment.start,
+177:                   children: [
+178:                     const Text(
+179:                       'Expense by Category',
+180:                       style: TextStyle(
+181:                         fontSize: 18,
+182:                         fontWeight: FontWeight.bold,
+183:                       ),
+184:                     ),
+185:                     const SizedBox(height: 16),
+186:                     ...provider.categoryExpenses.entries.map((entry) {
+187:                       return ListTile(
+188:                         title: Text(entry.key),
+189:                         trailing: Text('\$${entry.value.toStringAsFixed(2)}'),
+190:                       );
+191:                     }),
+192:                   ],
+193:                 ),
+194:               ),
+195:             ),
+196:           ],
+197:         ),
+198:       ),
+199:     );
+200:   }
+201: }

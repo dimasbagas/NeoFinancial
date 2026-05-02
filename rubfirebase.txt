@@ -1,0 +1,5 @@
+# 1. Menginstal alat penghubung Firebase
+dart pub global activate flutterfire_cli
+
+# 2. Menghubungkan aplikasi (akan meminta Anda login akun Google jika belum)
+flutterfire configure

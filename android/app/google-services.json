@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "284350634518",
+    "project_id": "neokeuangan",
+    "storage_bucket": "neokeuangan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:284350634518:android:4e62035ed6df04a1833337",
+        "android_client_info": {
+          "package_name": "com.example.keuangan"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "284350634518-fq1rpprhrigmn3np39hd0lqe17qceu87.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.keuangan",
+            "certificate_hash": "e5bf22ceb2573768ada3ab1b16d6f480302daaf3"
+          }
+        },
+        {
+          "client_id": "284350634518-fbcpofh1tv67rn47s504ahounk9568hn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAB5xRaTTEb-r6tlfmY7ktYwsEQFtlxCFo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "284350634518-fbcpofh1tv67rn47s504ahounk9568hn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "284350634518-39c5t95ag6jdsgk3nromcrelomacp6hl.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.keuangan"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
